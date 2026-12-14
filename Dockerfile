@@ -34,6 +34,7 @@ RUN apk add --no-cache curl jq ca-certificates unzip && \
     curl -fsSL "https://github.com/zemidala/nfqws2-ui/archive/refs/tags/${UI_TAG}.tar.gz" -o /tmp/ui.tar.gz && \
     mkdir -p /tmp/ui && tar -xzf /tmp/ui.tar.gz -C /tmp/ui --strip-components=1 && \
     cp -a /tmp/ui/src/www/. /build/www/nfqws-ui/ && \
+    sed -i '/--fastpath-workaround=auto/d' /build/www/nfqws-ui/lib/adapt.php && \
     cp /tmp/ui/src/lua/nfqws-ui.lua /build/usr/share/nfqws-ui/nfqws-ui.lua && \
     rm -rf /tmp/ui /tmp/ui.tar.gz && \
     # 3. Fetch default nfqws2.conf, lists and blobs from nfqws/nfqws2-keenetic
@@ -46,6 +47,8 @@ RUN apk add --no-cache curl jq ca-certificates unzip && \
       -e 's|^ISP_INTERFACE=.*|ISP_INTERFACE="eth0"|' \
       -e 's|^IPV6_ENABLED=.*|IPV6_ENABLED=0|' \
       -e 's|--fastpath-workaround=[^" ]*||g' \
+      -e '/^[[:space:]]\+#/d' \
+      -e 's|\(blob=0x00000000[^ ]*\):tls_mod=[^: ]*|\1|g' \
       /build/etc/nfqws2.default/nfqws2.conf && \
     rm -rf /tmp/nk /tmp/nk.tar.gz
 

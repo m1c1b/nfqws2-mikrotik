@@ -28,7 +28,10 @@ fi
 mkdir -p /etc/nfqws2/lists /etc/nfqws2/lua /etc/nfqws2/blobs /etc/nfqws-ui /var/log /var/run
 
 if [ ! -f /etc/nfqws2/nfqws2.conf ]; then
-  cp /etc/nfqws2.default/nfqws2.conf /etc/nfqws2/nfqws2.conf
+  DEFAULT_IFACE=$(ip -4 route show default | awk '{print $5; exit}')
+  : "${DEFAULT_IFACE:=eth0}"
+  sed "s|^ISP_INTERFACE=.*|ISP_INTERFACE=\"$DEFAULT_IFACE\"|" \
+    /etc/nfqws2.default/nfqws2.conf > /etc/nfqws2/nfqws2.conf
 fi
 
 # Seed lists if missing (preserves user edits on mounted volume)
